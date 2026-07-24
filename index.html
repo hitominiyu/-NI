@@ -266,40 +266,40 @@ const INITIAL_MASTERS = {
   ]
 };
 
-// 初期メニュー15個（教わった場所は null＝あとで埋められる）
+// 初期メニュー15個（categories・sources は複数選択できるので配列。教わった場所は最初は空）
 const INITIAL_MENUS = [
   // --- ストレッチ 4 ---
-  {id:"m_001",name:"かたまわし",category:"ストレッチ",places:["家","室内","外"],equipment:[],source:null,
+  {id:"m_001",name:"かたまわし",categories:["ストレッチ"],places:["家","室内","外"],equipment:[],sources:[],
    detail:"りょうてを 大きくまわそう。前まわし10かい、うしろまわし10かい。かたを ぐるっと 大きくね。"},
-  {id:"m_002",name:"こかんせつストレッチ",category:"ストレッチ",places:["家","室内","外"],equipment:[],source:null,
+  {id:"m_002",name:"こかんせつストレッチ",categories:["ストレッチ"],places:["家","室内","外"],equipment:[],sources:[],
    detail:"足を 大きくひらいて こしを おとす。左右10びょうずつ。むりせず「いた気もちいい」くらいで。"},
-  {id:"m_003",name:"アキレスけんのばし",category:"ストレッチ",places:["家","室内","外"],equipment:[],source:null,
+  {id:"m_003",name:"アキレスけんのばし",categories:["ストレッチ"],places:["家","室内","外"],equipment:[],sources:[],
    detail:"足を 前とうしろに ひらいて、うしろの足の かかとを ゆかに つける。左右20びょうずつ。"},
-  {id:"m_004",name:"たいそくのばし",category:"ストレッチ",places:["家","室内","外"],equipment:[],source:null,
+  {id:"m_004",name:"たいそくのばし",categories:["ストレッチ"],places:["家","室内","外"],equipment:[],sources:[],
    detail:"手を 上にのばして、体を よこに たおす。左右10びょうずつ。おなかの よこが のびるのを かんじよう。"},
   // --- 体幹 4 ---
-  {id:"m_005",name:"プランク",category:"体幹",places:["家","室内"],equipment:["マット"],source:null,
+  {id:"m_005",name:"プランク",categories:["体幹"],places:["家","室内"],equipment:["マット"],sources:[],
    detail:"ひじを ついて 30びょう キープ×3セット。おしりが 上がらないように まっすぐ！"},
-  {id:"m_006",name:"かた足バランス",category:"体幹",places:["家","室内","外"],equipment:[],source:null,
+  {id:"m_006",name:"かた足バランス",categories:["体幹"],places:["家","室内","外"],equipment:[],sources:[],
    detail:"かた足で 立って 30びょう キープ。左右ずつ。ぐらぐらしても だいじょうぶ、目を 前に。"},
-  {id:"m_007",name:"もも上げ",category:"体幹",places:["家","室内","外"],equipment:[],source:null,
+  {id:"m_007",name:"もも上げ",categories:["体幹"],places:["家","室内","外"],equipment:[],sources:[],
    detail:"その場で ももを 高く上げて 30かい。ひざを こしの 高さまで、リズムよく。"},
-  {id:"m_008",name:"スーパーマン",category:"体幹",places:["家","室内"],equipment:["マット"],source:null,
+  {id:"m_008",name:"スーパーマン",categories:["体幹"],places:["家","室内"],equipment:["マット"],sources:[],
    detail:"うつぶせで 手と足を 上げて 10びょう×3。せなかを つかって ぴんと のばそう。"},
   // --- 技術 7 ---
-  {id:"m_009",name:"すぶり",category:"技術",places:["家","室内","外"],equipment:["バット"],source:null,
+  {id:"m_009",name:"すぶり",categories:["技術"],places:["家","室内","外"],equipment:["バット"],sources:[],
    detail:"バットを 10かい ふろう。ボールを 見るつもりで、さいごまで ふりきる。"},
-  {id:"m_010",name:"シャドーピッチング",category:"技術",places:["家","室内","外"],equipment:["タオル"],source:null,
+  {id:"m_010",name:"シャドーピッチング",categories:["技術"],places:["家","室内","外"],equipment:["タオル"],sources:[],
    detail:"タオルを もって とうきゅうフォーム 10かい。うでを しっかり ふって かたを ならそう。"},
-  {id:"m_011",name:"かべあて",category:"技術",places:["外"],equipment:["ボール","グローブ"],source:null,
+  {id:"m_011",name:"かべあて",categories:["技術"],places:["外"],equipment:["ボール","グローブ"],sources:[],
    detail:"かべに ボールを なげて、はねかえりを キャッチ×20。だんだん つよく なげてみよう。"},
-  {id:"m_012",name:"ゴロとり",category:"技術",places:["室内","外"],equipment:["ボール","グローブ"],source:null,
+  {id:"m_012",name:"ゴロとり",categories:["技術"],places:["室内","外"],equipment:["ボール","グローブ"],sources:[],
    detail:"ころがってくる ボールを ひくく かまえて キャッチ×20。おへそで とる きもちで。"},
-  {id:"m_013",name:"トスバッティング",category:"技術",places:["室内","外"],equipment:["ボール","バット","ネット"],source:null,
+  {id:"m_013",name:"トスバッティング",categories:["技術"],places:["室内","外"],equipment:["ボール","バット","ネット"],sources:[],
    detail:"ななめから トスしてもらった ボールを うつ×20。ミートを ていねいに。"},
-  {id:"m_014",name:"ティーだげき",category:"技術",places:["室内","外"],equipment:["ボール","バット","ティースタンド","ネット"],source:null,
+  {id:"m_014",name:"ティーだげき",categories:["技術"],places:["室内","外"],equipment:["ボール","バット","ティースタンド","ネット"],sources:[],
    detail:"ティーに おいた ボールを うつ×20。したから 上へ、するどく ふろう。"},
-  {id:"m_015",name:"キャッチボール",category:"技術",places:["外"],equipment:["ボール","グローブ"],source:null,
+  {id:"m_015",name:"キャッチボール",categories:["技術"],places:["外"],equipment:["ボール","グローブ"],sources:[],
    detail:"あいてと キャッチボール。あいての むねを ねらって なげよう。10ぷんくらい。"}
 ];
 
@@ -413,11 +413,12 @@ function filterByCondition(list){
 function generateSuggestion(){
   const pool = filterByCondition(DB.menus);
   const ids = [];
+  const chosen = new Set(); // 同じメニューが2つの枠に入らないようにする（複数カテゴリ対応）
   DB.masters.categories.forEach((cat, i) => {
     const need = SUGGEST_PLAN[i] || 0;
     if(need <= 0) return;
-    const inCat = pool.filter(m => m.category === cat.label).sort(sortByElapsed);
-    inCat.slice(0, need).forEach(m => ids.push(m.id)); // なければその枠は飛ばす（他カテゴリで埋めない）
+    const inCat = pool.filter(m => m.categories.includes(cat.label) && !chosen.has(m.id)).sort(sortByElapsed);
+    inCat.slice(0, need).forEach(m => { ids.push(m.id); chosen.add(m.id); }); // なければその枠は飛ばす
   });
   return ids;
 }
@@ -443,7 +444,7 @@ function swapCard(menuId){
   const menu = getMenu(menuId);
   if(!menu) return;
   const pool = filterByCondition(DB.menus)
-    .filter(m => m.category === menu.category)
+    .filter(m => m.categories.some(c => menu.categories.includes(c))) // カテゴリが1つでも重なる候補へ
     .sort(sortByElapsed);
   const shown = new Set(today.menuIds);
   const next = pool.find(m => !shown.has(m.id));
@@ -569,12 +570,9 @@ function renderMenuCard(menuId, index){
   if(!m) return "";
   const done = doneToday(menuId);
   const dl = dayLabel(menuId);
-  const cat = getCategory(m.category);
-  const badge = cat
-    ? `<span class="badge" style="background:${hexA(cat.color,0.16)};color:${cat.color}">${escHtml(cat.label)}</span>`
-    : `<span class="badge" style="background:#eee;color:#888">みせってい</span>`;
+  const badge = categoryBadges(m.categories);
   const equips = m.equipment.map(e => `<span class="equip">${iconFor(e)} ${escHtml(e)}</span>`).join("");
-  const srcLine = m.source ? `<span class="src">おしえてくれた人：${escHtml(m.source)}</span>` : "";
+  const srcLine = m.sources.length ? `<span class="src">おしえてくれた人：${escHtml(m.sources.join("・"))}</span>` : "";
   const action = done
     ? `<div class="done-badge">✓ できた！</div><button class="btn-sub tap" onclick="event.stopPropagation();toggleDone('${menuId}')">もどす</button>`
     : `<button class="btn-accent tap" onclick="event.stopPropagation();toggleDone('${menuId}')">できた！</button>
@@ -632,8 +630,7 @@ function renderList(){
   } else {
     list = rows.map(m => {
       const dl = dayLabel(m.id);
-      const cat = getCategory(m.category);
-      const badge = cat ? `<span class="badge" style="background:${hexA(cat.color,0.16)};color:${cat.color}">${escHtml(cat.label)}</span>` : "";
+      const badge = categoryBadges(m.categories);
       return `<div class="listrow tap" onclick="openMenuDetail('${m.id}')">
         <div class="l"><div class="nm">${escHtml(m.name)}</div>
           <div class="sub">${badge}<span class="day ${dl.cls}">${dl.text}</span></div></div>
@@ -660,9 +657,9 @@ function setListSort(val){ listFilter.sort=val; renderList(); }
 // フィルタ＋並び替え後のメニュー配列
 function getFilteredSortedMenus(){
   let rows = DB.menus.filter(m =>
-    (!listFilter.category || m.category===listFilter.category) &&
+    (!listFilter.category || m.categories.includes(listFilter.category)) &&
     (!listFilter.place || m.places.includes(listFilter.place)) &&
-    (!listFilter.source || m.source===listFilter.source)
+    (!listFilter.source || m.sources.includes(listFilter.source))
   );
   if(listFilter.sort==="long")      rows.sort((a,b)=> elapsedDays(b.id)-elapsedDays(a.id));
   else if(listFilter.sort==="recent") rows.sort((a,b)=> elapsedDays(a.id)-elapsedDays(b.id));
@@ -674,8 +671,7 @@ function getFilteredSortedMenus(){
 function openMenuDetail(menuId){
   const m = getMenu(menuId);
   if(!m) return;
-  const cat = getCategory(m.category);
-  const badge = cat ? `<span class="badge" style="background:${hexA(cat.color,0.16)};color:${cat.color}">${escHtml(cat.label)}</span>` : "";
+  const badge = categoryBadges(m.categories);
   const equips = m.equipment.length ? m.equipment.map(e=>`<span class="equip">${iconFor(e)} ${escHtml(e)}</span>`).join("") : `<span class="hint">なし</span>`;
   openOverlay("form", "メニューの ちゅうしん", `
     <div class="obar" style="position:static;background:transparent;color:var(--text);padding:0;display:block">
@@ -690,7 +686,7 @@ function openMenuDetail(menuId){
         <span class="day ${dayLabel(m.id).cls}">${dayLabel(m.id).text}</span></div>
       <div style="margin:10px 0"><b>ばしょ：</b>${m.places.map(escHtml).join("・")||"—"}</div>
       <div style="margin:10px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b>器具：</b>${equips}</div>
-      <div style="margin:10px 0"><b>教わった場所：</b>${m.source?escHtml(m.source):"みせってい"}</div>
+      <div style="margin:10px 0"><b>教わった場所：</b>${m.sources.length?escHtml(m.sources.join("・")):"みせってい"}</div>
       <div style="margin-top:12px;white-space:pre-wrap;line-height:1.7">${escHtml(m.detail||"（やりかたは まだ ないよ）")}</div>
     </div>
     <button class="btn-primary tap" onclick="openForm('${m.id}')">✏️ へんしゅうする</button>
@@ -722,10 +718,10 @@ function openForm(menuId){
   document.querySelector("#overlay-form .obar button:last-child").style.visibility = "visible";
   if(menuId){
     const m = getMenu(menuId);
-    draft = { id:m.id, name:m.name, detail:m.detail||"", category:m.category, places:[...m.places], equipment:[...m.equipment], source:m.source, isDefault:m.isDefault, createdAt:m.createdAt };
+    draft = { id:m.id, name:m.name, detail:m.detail||"", categories:[...m.categories], places:[...m.places], equipment:[...m.equipment], sources:[...m.sources], isDefault:m.isDefault, createdAt:m.createdAt };
     document.getElementById("form-title").textContent = "メニューを へんしゅう";
   } else {
-    draft = { id:null, name:"", detail:"", category:"", places:[], equipment:[], source:null };
+    draft = { id:null, name:"", detail:"", categories:[], places:[], equipment:[], sources:[] };
     document.getElementById("form-title").textContent = "メニューを ついかする";
   }
   addingOption = null;
@@ -748,7 +744,7 @@ function renderForm(){
     <label class="f">やりかた・コツ <span class="opt">なくてもOK</span></label>
     <textarea id="f-detail" oninput="draft.detail=this.value" placeholder="かいすう・びょうすう・コツを かこう">${escHtml(draft.detail)}</textarea>
 
-    <label class="f">カテゴリ <span class="opt">ひっす・1つ</span></label>
+    <label class="f">カテゴリ <span class="opt">ひっす・いくつでも</span></label>
     ${chipGroupHtml("categories", "cat")}
 
     <label class="f">ばしょ <span class="opt">ひっす・いくつでも</span></label>
@@ -757,7 +753,7 @@ function renderForm(){
     <label class="f">つかう 器具 <span class="opt">なくてもOK</span></label>
     ${chipGroupHtml("equipment", "equip")}
 
-    <label class="f">教わった場所 <span class="opt">なくてもOK・1つ</span></label>
+    <label class="f">教わった場所 <span class="opt">なくてもOK・いくつでも</span></label>
     ${chipGroupHtml("sources", "source")}
 
     <div style="height:20px"></div>
@@ -771,10 +767,10 @@ function chipGroupHtml(type, kind){
   const isMulti = (type==="places" || type==="equipment");
   const chips = opts.map(o => {
     let sel = false;
-    if(kind==="cat")    sel = draft.category===o.label;
+    if(kind==="cat")    sel = draft.categories.includes(o.label);
     if(kind==="place")  sel = draft.places.includes(o.label);
     if(kind==="equip")  sel = draft.equipment.includes(o.label);
-    if(kind==="source") sel = draft.source===o.label;
+    if(kind==="source") sel = draft.sources.includes(o.label);
     const ic = (type==="equipment") ? iconFor(o.label)+" " : "";
     return `<button class="chip tap ${sel?'sel':''}" onclick="pickOption('${kind}','${esc(o.label)}')">${ic}${escHtml(o.label)}</button>`;
   }).join("");
@@ -797,10 +793,10 @@ function chipGroupHtml(type, kind){
 }
 // チップを選ぶ
 function pickOption(kind, label){
-  if(kind==="cat") draft.category = label;
-  if(kind==="place"){ toggleInArray(draft.places, label); }
-  if(kind==="equip"){ toggleInArray(draft.equipment, label); }
-  if(kind==="source") draft.source = (draft.source===label ? null : label);
+  if(kind==="cat")    toggleInArray(draft.categories, label);
+  if(kind==="place")  toggleInArray(draft.places, label);
+  if(kind==="equip")  toggleInArray(draft.equipment, label);
+  if(kind==="source") toggleInArray(draft.sources, label);
   renderForm();
 }
 // 「＋ついかする」を押した
@@ -824,10 +820,10 @@ function confirmAddOption(type, kind){
 }
 // 追加したものを選択状態にする
 function selectAddedLabel(kind, label){
-  if(kind==="cat") draft.category=label;
+  if(kind==="cat" && !draft.categories.includes(label)) draft.categories.push(label);
   if(kind==="place" && !draft.places.includes(label)) draft.places.push(label);
   if(kind==="equip" && !draft.equipment.includes(label)) draft.equipment.push(label);
-  if(kind==="source") draft.source=label;
+  if(kind==="source" && !draft.sources.includes(label)) draft.sources.push(label);
 }
 // フォームから保存（バリデーションつき）
 function saveMenuFromForm(){
@@ -835,7 +831,7 @@ function saveMenuFromForm(){
   const err = document.getElementById("form-error");
   const problems = [];
   if(!draft.name.trim()) problems.push("メニュー名を いれてください");
-  if(!draft.category) problems.push("カテゴリを えらんでください");
+  if(draft.categories.length===0) problems.push("カテゴリを 1つ いじょう えらんでください");
   if(draft.places.length===0) problems.push("ばしょを 1つ いじょう えらんでください");
   if(problems.length){
     if(err) err.innerHTML = problems.map(p=>`<div class="error">・${escHtml(p)}</div>`).join("");
@@ -844,13 +840,13 @@ function saveMenuFromForm(){
   }
   if(draft.id){ // 編集
     const m = getMenu(draft.id);
-    m.name=draft.name.trim(); m.detail=draft.detail.trim(); m.category=draft.category;
-    m.places=draft.places; m.equipment=draft.equipment; m.source=draft.source;
+    m.name=draft.name.trim(); m.detail=draft.detail.trim(); m.categories=draft.categories;
+    m.places=draft.places; m.equipment=draft.equipment; m.sources=draft.sources;
   } else { // 新規
     DB.menus.push({
       id:"m_"+Date.now(), name:draft.name.trim(), detail:draft.detail.trim(),
-      category:draft.category, places:draft.places, equipment:draft.equipment,
-      source:draft.source, isDefault:false, createdAt:todayStr()
+      categories:draft.categories, places:draft.places, equipment:draft.equipment,
+      sources:draft.sources, isDefault:false, createdAt:todayStr()
     });
   }
   saveMenus();
@@ -865,19 +861,19 @@ function saveMenuFromForm(){
 // あるラベルが 何個のメニューで使われているか
 function usageCount(type, label){
   return DB.menus.filter(m => {
-    if(type==="categories") return m.category===label;
+    if(type==="categories") return m.categories.includes(label);
     if(type==="places")     return m.places.includes(label);
     if(type==="equipment")  return m.equipment.includes(label);
-    if(type==="sources")    return m.source===label;
+    if(type==="sources")    return m.sources.includes(label);
   }).length;
 }
 // メニューから そのラベルを取り除く（メニュー自体は消さない）
 function removeLabelFromMenus(type, label){
   DB.menus.forEach(m => {
-    if(type==="categories" && m.category===label) m.category=null;
-    if(type==="places")    m.places = m.places.filter(x=>x!==label);
-    if(type==="equipment") m.equipment = m.equipment.filter(x=>x!==label);
-    if(type==="sources" && m.source===label) m.source=null;
+    if(type==="categories") m.categories = m.categories.filter(x=>x!==label);
+    if(type==="places")     m.places = m.places.filter(x=>x!==label);
+    if(type==="equipment")  m.equipment = m.equipment.filter(x=>x!==label);
+    if(type==="sources")    m.sources = m.sources.filter(x=>x!==label);
   });
 }
 // 選択肢を削除（ルールつき）
@@ -903,10 +899,10 @@ function renameOption(type, id, newLabel){
   if(DB.masters[type].some(o=>o.label===newLabel)){ toast("おなじ なまえが あります"); return; }
   const old = item.label;
   DB.menus.forEach(m => {
-    if(type==="categories" && m.category===old) m.category=newLabel;
-    if(type==="places")    m.places = m.places.map(x=>x===old?newLabel:x);
-    if(type==="equipment") m.equipment = m.equipment.map(x=>x===old?newLabel:x);
-    if(type==="sources" && m.source===old) m.source=newLabel;
+    if(type==="categories") m.categories = m.categories.map(x=>x===old?newLabel:x);
+    if(type==="places")     m.places = m.places.map(x=>x===old?newLabel:x);
+    if(type==="equipment")  m.equipment = m.equipment.map(x=>x===old?newLabel:x);
+    if(type==="sources")    m.sources = m.sources.map(x=>x===old?newLabel:x);
   });
   item.label = newLabel;
   saveMasters(); saveMenus();
@@ -1035,6 +1031,7 @@ function doImport(){
   if(!confirm("いまの データを ぜんぶ 上書きします。よろしいですか？")) return;
   DB.masters = data.masters; DB.menus = data.menus;
   DB.history = data.history||[]; DB.state = data.state||{ lastPlace:"家", equipmentOn:false, equipment:[], totalScore:0, today:null };
+  migrateMenus(); // 古い形式で書き出されたデータでも読み込めるように
   saveMasters(); saveMenus(); saveHistory(); saveState();
   closeSettings(); toast("読み込みました"); switchTab("home");
 }
@@ -1060,6 +1057,15 @@ function deleteAllData(){
    ========================================================================= */
 function getMenu(id){ return DB.menus.find(m=>m.id===id); }
 function getCategory(label){ return DB.masters.categories.find(c=>c.label===label); }
+// カテゴリのバッジHTML（複数対応。空なら「みせってい」）
+function categoryBadges(labels){
+  if(!labels || labels.length===0) return `<span class="badge" style="background:#eee;color:#888">みせってい</span>`;
+  return labels.map(lb => {
+    const c = getCategory(lb);
+    return c ? `<span class="badge" style="background:${hexA(c.color,0.16)};color:${c.color}">${escHtml(c.label)}</span>`
+             : `<span class="badge" style="background:#eee;color:#888">${escHtml(lb)}</span>`;
+  }).join("");
+}
 function iconFor(label){ return EQUIP_ICON[label] || "•"; }
 function toggleInArray(arr, v){ const i=arr.indexOf(v); if(i>=0) arr.splice(i,1); else arr.push(v); }
 // #RRGGBB を rgba(...) に（バッジの薄い背景用）
@@ -1089,10 +1095,21 @@ function toast(msg){
    ========================================================================= */
 // テーマ色を CSS 変数に流し込む
 function applyTheme(){ const r=document.documentElement.style; for(const k in COLORS) r.setProperty("--"+k, COLORS[k]); }
+// 古い形式のメニューを新形式に直す（category→categories, source→sources の配列化）
+// ※ すでに保存ずみのデータでも安全に動くようにするための変換
+function migrateMenus(){
+  let changed = false;
+  DB.menus.forEach(m => {
+    if(m.categories === undefined){ m.categories = m.category ? [m.category] : []; delete m.category; changed = true; }
+    if(m.sources === undefined){ m.sources = m.source ? [m.source] : []; delete m.source; changed = true; }
+  });
+  if(changed) saveMenus();
+}
 // 初期化
 function init(){
   applyTheme();
   loadDB();
+  migrateMenus();
   // 初期メニューには isDefault:true を付けておく（削除確認に使う）
   DB.menus.forEach(m => { if(m.isDefault===undefined) m.isDefault = INITIAL_MENUS.some(im=>im.id===m.id); });
   renderHome();
