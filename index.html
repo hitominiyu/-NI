@@ -145,6 +145,10 @@ label.f .opt{ color:var(--muted); font-weight:700; font-size:12px; margin-left:6
 .filters-inline::-webkit-scrollbar{ display:none; }
 .selbox{ font-family:inherit; font-size:15px; font-weight:700; padding:9px 12px; border:2px solid #E4DECF; border-radius:10px; background:#fff; color:var(--text); min-height:44px; }
 
+/* ---- ホームのセクション見出し（固定／サジェスト） ---- */
+.home-section{ font-size:15px; font-weight:800; color:var(--main); margin:20px 2px 10px; padding-bottom:6px; border-bottom:2px solid #E4DECF; }
+.fixed-tag{ display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; background:#FDECEA; color:var(--accent); }
+
 /* ---- モーダル画面（フォーム・設定） ---- */
 .overlay{ position:fixed; inset:0; z-index:50; background:var(--bg); display:none; flex-direction:column; }
 .overlay.active{ display:flex; }
@@ -240,8 +244,9 @@ const COLORS = {
 const COLOR_PALETTE = ["#3A7BD5","#7E57C2","#E8833A","#2E9E7B","#D93B32","#E0A200","#5C6BC0","#C2185B","#00897B","#795548"];
 
 // ホームでの提案数（INITIAL_MASTERS.categories の並び順に対応）
-// 例：[1,1,2] = 1番目のカテゴリから1個・2番目から1個・3番目から2個 = 合計4個
-const SUGGEST_PLAN = [1, 1, 2];
+// 例：[1,1,1] = 1番目のカテゴリから1個・2番目から1個・3番目から1個 = 合計3個
+// ※ ダイヤモンドは「固定ぜんぶ=1塁ぶん」＋「サジェスト3つ=残り3塁」で一周＝1点
+const SUGGEST_PLAN = [1, 1, 1];
 
 const EQUIP_ICON = {
   "ボール":"⚾","バット":"🏏","グローブ":"🧤","ティースタンド":"🟠","ネット":"🥅",
@@ -399,10 +404,10 @@ function sortByElapsed(a, b){
   if(eb !== ea) return eb - ea;
   return seededValue(todayStr()+a.id) - seededValue(todayStr()+b.id);
 }
-// いまのフィルタ条件でメニューを絞り込む
+// いまのフィルタ条件でメニューを絞り込む（固定メニューはサジェスト対象外）
 function filterByCondition(list){
   const place = DB.state.lastPlace;
-  let pool = list.filter(m => m.places.includes(place));
+  let pool = list.filter(m => !m.isFixed && m.places.includes(place));
   if(DB.state.equipmentOn){
     const have = DB.state.equipment;
     pool = pool.filter(m => m.equipment.every(e => have.includes(e)));
@@ -463,12 +468,26 @@ function toggleDone(menuId){
   checkHomeRun();
   renderHome();
 }
-// 4つ完了したらホームイン（得点は1日1回だけ）
+// きょうの進捗を計算する
+// 「固定メニューぜんぶ完了」で1塁ぶん、「サジェスト各1つ」で1塁ずつ進む。
+// 一周（固定ぶん1 ＋ サジェスト数）で ホームイン＝1点。
+function todayProgress(){
+  const today = DB.state.today || { menuIds:[] };
+  const fixed = DB.menus.filter(m => m.isFixed);
+  const hasFixed = fixed.length > 0;
+  const allFixedDone = hasFixed && fixed.every(m => doneToday(m.id));
+  const fixedStep = allFixedDone ? 1 : 0;                 // 固定が無ければ 0（塁にしない）
+  const suggestsDone = today.menuIds.filter(id => doneToday(id)).length;
+  const doneCount = fixedStep + suggestsDone;
+  const totalSteps = (hasFixed ? 1 : 0) + today.menuIds.length; // 固定ぶん1 ＋ サジェスト数
+  return { doneCount, totalSteps, hasFixed, allFixedDone };
+}
+// 全部やり切ったら ホームイン（得点は1日1回だけ）
 function checkHomeRun(){
   const t = DB.state.today;
-  if(!t || t.menuIds.length===0) return;
-  const done = t.menuIds.filter(id => doneToday(id)).length;
-  if(done >= t.menuIds.length && !t.scored){
+  if(!t) return;
+  const p = todayProgress();
+  if(p.totalSteps > 0 && p.doneCount >= p.totalSteps && !t.scored){
     t.scored = true;
     DB.state.totalScore = (DB.state.totalScore||0) + 1;
     saveState();
@@ -498,30 +517,41 @@ function switchTab(tab){
 function renderHome(){
   const today = ensureTodaySuggestion();
   const s = DB.state;
-  const doneCount = today.menuIds.filter(id => doneToday(id)).length;
 
   let html = "";
-  // ダイヤモンド進捗
-  html += renderDiamond(doneCount, s.totalScore||0);
+  // ダイヤモンド進捗（固定ぜんぶ＝1塁ぶん ＋ サジェスト3つ＝残り3塁）
+  html += renderDiamond(todayProgress(), s.totalScore||0);
   // フィルタ
   html += renderFilterBar();
-  // メニューカード
+  html += `<div class="hint" style="margin:2px 0 4px">カードを タップすると やりかたが 出るよ。</div>`;
+
+  // 毎日やること（固定メニュー。場所フィルタに関係なく毎日出る）
+  const fixed = DB.menus.filter(m => m.isFixed);
+  if(fixed.length){
+    html += `<div class="home-section">📌 まいにち やること</div>`;
+    fixed.forEach(m => { html += renderMenuCard(m.id); });
+  }
+
+  // きょうの サジェスト（今まで通り）
+  html += `<div class="home-section">⚾ きょうの サジェスト</div>`;
   if(today.menuIds.length === 0){
-    html += `<div class="empty">この じょうけんで できる メニューが ありません。<br>ばしょや 器具を かえるか、＋ボタンで メニューを ついかしてね。</div>`;
+    html += `<div class="empty">この じょうけんで できる サジェストが ありません。<br>ばしょや 器具を かえてみてね。</div>`;
   } else {
-    html += `<div class="hint" style="margin:2px 0 12px">きょうの メニュー ${today.menuIds.length}こ。カードを タップすると やりかたが 出るよ。</div>`;
-    today.menuIds.forEach((id, i) => { html += renderMenuCard(id, i); });
+    today.menuIds.forEach(id => { html += renderMenuCard(id); });
   }
   document.getElementById("screen-home").innerHTML = html;
 }
 
-// 野球ダイヤモンド（0〜4でランナーが進む）
-function renderDiamond(doneCount, totalScore){
-  // 塁の座標：ホーム→1塁→2塁→3塁→ホーム
+// 野球ダイヤモンド（進捗ぶんだけランナーが進む）
+function renderDiamond(progress, totalScore){
+  const doneCount = progress.doneCount;
+  const total = progress.totalSteps;
+  const scored = total > 0 && doneCount >= total; // 一周したか
+  // 塁の座標：ホーム→1塁→2塁→3塁
   const bases = [ [85,118], [140,72], [85,26], [30,72] ]; // home,1st,2nd,3rd
-  const runnerPos = bases[doneCount % 4]; // 4のときは home に戻る
+  const runnerPos = scored ? bases[0] : bases[doneCount % 4]; // 一周したら ホームへ
   const baseDot = (i, cx, cy) => {
-    const reached = doneCount >= (i===0 ? 0 : i);
+    const reached = scored || doneCount >= (i===0 ? 0 : i);
     const fill = reached ? "#FFD54A" : "rgba(255,255,255,.85)";
     return `<rect class="base" x="${cx-6}" y="${cy-6}" width="12" height="12" rx="2" transform="rotate(45 ${cx} ${cy})" fill="${fill}"/>`;
   };
@@ -535,7 +565,7 @@ function renderDiamond(doneCount, totalScore){
     </svg>`;
   return `<div class="diamond-wrap" id="diamond-wrap">
       ${svg}
-      <div class="score-line"><span class="big num">${doneCount}</span><small>/ ${DB.state.today?DB.state.today.menuIds.length:4} るい すすんだ</small></div>
+      <div class="score-line"><span class="big num">${doneCount}</span><small>/ ${total} るい すすんだ</small></div>
       <div class="hint" style="color:rgba(255,255,255,.85);margin-top:4px">これまでに <span class="num" style="font-size:16px;font-weight:900">${totalScore}</span> てん</div>
       <div class="hr-overlay" id="hr-overlay">ホームイン！ 1てん!!</div>
     </div>`;
@@ -571,18 +601,22 @@ function renderMenuCard(menuId, index){
   const done = doneToday(menuId);
   const dl = dayLabel(menuId);
   const badge = categoryBadges(m.categories);
+  const fixedTag = m.isFixed ? `<span class="fixed-tag">📌 まいにち</span>` : "";
   const equips = m.equipment.map(e => `<span class="equip">${iconFor(e)} ${escHtml(e)}</span>`).join("");
   const srcLine = m.sources.length ? `<span class="src">おしえてくれた人：${escHtml(m.sources.join("・"))}</span>` : "";
+  // 固定メニューは「べつのに する」を出さない（毎日おなじものをやるため）
   const action = done
     ? `<div class="done-badge">✓ できた！</div><button class="btn-sub tap" onclick="event.stopPropagation();toggleDone('${menuId}')">もどす</button>`
-    : `<button class="btn-accent tap" onclick="event.stopPropagation();toggleDone('${menuId}')">できた！</button>
-       <button class="btn-sub tap" onclick="event.stopPropagation();swapCard('${menuId}')">べつのに する</button>`;
+    : (m.isFixed
+        ? `<button class="btn-accent tap" onclick="event.stopPropagation();toggleDone('${menuId}')">できた！</button>`
+        : `<button class="btn-accent tap" onclick="event.stopPropagation();toggleDone('${menuId}')">できた！</button>
+           <button class="btn-sub tap" onclick="event.stopPropagation();swapCard('${menuId}')">べつのに する</button>`);
   return `<div class="card menucard ${done?'done':''}" id="card-${menuId}" onclick="toggleCardOpen('${menuId}')">
     <div class="top">
       <div class="name">${escHtml(m.name)}</div>
       <span class="day ${dl.cls}" style="white-space:nowrap;padding-top:6px">${dl.text}</span>
     </div>
-    <div class="meta">${badge}${equips}<span class="expand-hint">▼ やりかた</span></div>
+    <div class="meta">${fixedTag}${badge}${equips}<span class="expand-hint">▼ やりかた</span></div>
     <div class="detail">${escHtml(m.detail||"（やりかたは まだ ないよ）")}${srcLine}</div>
     <div class="card-actions">${action}</div>
   </div>`;
@@ -631,9 +665,10 @@ function renderList(){
     list = rows.map(m => {
       const dl = dayLabel(m.id);
       const badge = categoryBadges(m.categories);
+      const fixedTag = m.isFixed ? `<span class="fixed-tag">📌 まいにち</span>` : "";
       return `<div class="listrow tap" onclick="openMenuDetail('${m.id}')">
         <div class="l"><div class="nm">${escHtml(m.name)}</div>
-          <div class="sub">${badge}<span class="day ${dl.cls}">${dl.text}</span></div></div>
+          <div class="sub">${fixedTag}${badge}<span class="day ${dl.cls}">${dl.text}</span></div></div>
         <span style="color:var(--muted);font-size:20px">›</span>
       </div>`;
     }).join("");
@@ -682,7 +717,7 @@ function openMenuDetail(menuId){
   document.getElementById("form-body").innerHTML = `
     <div class="card">
       <div class="name" style="font-size:24px;font-weight:800">${escHtml(m.name)}</div>
-      <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${badge}
+      <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${m.isFixed?`<span class="fixed-tag">📌 まいにち</span>`:""}${badge}
         <span class="day ${dayLabel(m.id).cls}">${dayLabel(m.id).text}</span></div>
       <div style="margin:10px 0"><b>ばしょ：</b>${m.places.map(escHtml).join("・")||"—"}</div>
       <div style="margin:10px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b>器具：</b>${equips}</div>
@@ -718,10 +753,10 @@ function openForm(menuId){
   document.querySelector("#overlay-form .obar button:last-child").style.visibility = "visible";
   if(menuId){
     const m = getMenu(menuId);
-    draft = { id:m.id, name:m.name, detail:m.detail||"", categories:[...m.categories], places:[...m.places], equipment:[...m.equipment], sources:[...m.sources], isDefault:m.isDefault, createdAt:m.createdAt };
+    draft = { id:m.id, name:m.name, detail:m.detail||"", categories:[...m.categories], places:[...m.places], equipment:[...m.equipment], sources:[...m.sources], isFixed:!!m.isFixed, isDefault:m.isDefault, createdAt:m.createdAt };
     document.getElementById("form-title").textContent = "メニューを へんしゅう";
   } else {
-    draft = { id:null, name:"", detail:"", categories:[], places:[], equipment:[], sources:[] };
+    draft = { id:null, name:"", detail:"", categories:[], places:[], equipment:[], sources:[], isFixed:false };
     document.getElementById("form-title").textContent = "メニューを ついかする";
   }
   addingOption = null;
@@ -755,6 +790,12 @@ function renderForm(){
 
     <label class="f">教わった場所 <span class="opt">なくてもOK・いくつでも</span></label>
     ${chipGroupHtml("sources", "source")}
+
+    <label class="f">まいにち やる（こてい） <span class="opt">ONにすると「きょう」に かならず 出ます</span></label>
+    <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:2px solid #E4DECF;border-radius:10px;padding:12px">
+      <span style="font-weight:800">📌 まいにちの こてい メニューにする</span>
+      <label class="switch"><input type="checkbox" ${draft.isFixed?'checked':''} onchange="draft.isFixed=this.checked"><span class="track"></span><span class="knob"></span></label>
+    </div>
 
     <div style="height:20px"></div>
     <button class="btn-primary tap" onclick="saveMenuFromForm()">ほぞんする</button>
@@ -841,12 +882,12 @@ function saveMenuFromForm(){
   if(draft.id){ // 編集
     const m = getMenu(draft.id);
     m.name=draft.name.trim(); m.detail=draft.detail.trim(); m.categories=draft.categories;
-    m.places=draft.places; m.equipment=draft.equipment; m.sources=draft.sources;
+    m.places=draft.places; m.equipment=draft.equipment; m.sources=draft.sources; m.isFixed=draft.isFixed;
   } else { // 新規
     DB.menus.push({
       id:"m_"+Date.now(), name:draft.name.trim(), detail:draft.detail.trim(),
       categories:draft.categories, places:draft.places, equipment:draft.equipment,
-      sources:draft.sources, isDefault:false, createdAt:todayStr()
+      sources:draft.sources, isFixed:draft.isFixed, isDefault:false, createdAt:todayStr()
     });
   }
   saveMenus();
@@ -1102,6 +1143,7 @@ function migrateMenus(){
   DB.menus.forEach(m => {
     if(m.categories === undefined){ m.categories = m.category ? [m.category] : []; delete m.category; changed = true; }
     if(m.sources === undefined){ m.sources = m.source ? [m.source] : []; delete m.source; changed = true; }
+    if(m.isFixed === undefined){ m.isFixed = false; changed = true; }
   });
   if(changed) saveMenus();
 }
