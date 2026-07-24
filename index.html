@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="やきゅう練習">
+<meta name="robots" content="noindex">
+<title>やきゅう れんしゅう</title>
+<!-- ホーム画面アイコン（絵文字ベースの data URI SVG。外部読み込みなし） -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='38' fill='%231B5E3A'/%3E%3Ctext x='90' y='128' font-size='108' text-anchor='middle'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
+<style>
+/* =========================================================
+   スタイル
+   ※ 色は JS の COLORS（設定エリア）から起動時に流し込むので、
+     色を変えたいときは JS の COLORS だけ触ればOK。
+   ========================================================= */
+:root{
+  --bg:#F7F4EC; --main:#1B5E3A; --accent:#D93B32; --line:#FFFFFF; --text:#2A2622;
+  --card:#FFFFFF; --muted:#8A8378; --grey:#8A8378; --orange:#E07B1A; --red:#D93B32; --blue:#3A7BD5; --green:#2E9E7B;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 62px;
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; }
+body{
+  background:var(--bg); color:var(--text); overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+/* 数字はスコアボード風に等幅で */
+.num{ font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; }
+
+/* ---- ヘッダー ---- */
+header{
+  position:sticky; top:0; z-index:20; background:var(--main); color:#fff;
+  padding: calc(env(safe-area-inset-top,0px) + 10px) 16px 10px; display:flex; align-items:center; justify-content:space-between;
+}
+header h1{ font-size:18px; margin:0; font-weight:800; letter-spacing:.02em; }
+header .gear{ background:rgba(255,255,255,.15); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; }
+
+/* ---- 画面本体 ---- */
+main{ padding:14px 14px calc(var(--tabbar-h) + var(--safe-bottom) + 20px); max-width:640px; margin:0 auto; }
+.screen{ display:none; }
+.screen.active{ display:block; }
+
+/* ---- タブバー ---- */
+nav.tabbar{
+  position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--main);
+  display:flex; padding-bottom:var(--safe-bottom); border-top:2px solid rgba(255,255,255,.15);
+}
+nav.tabbar button{
+  flex:1; background:none; border:none; color:rgba(255,255,255,.65); height:var(--tabbar-h);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; font-weight:700;
+}
+nav.tabbar button .ic{ font-size:22px; line-height:1; }
+nav.tabbar button.active{ color:#fff; }
+
+/* ---- 共通パーツ ---- */
+button{ font-family:inherit; cursor:pointer; }
+.tap{ transition:transform .08s ease; }
+.tap:active{ transform:scale(.96); }
+.card{ background:var(--card); border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.06); padding:16px; margin-bottom:12px; }
+.badge{ display:inline-block; font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; }
+.chip{
+  display:inline-flex; align-items:center; gap:4px; min-height:40px; padding:8px 14px; margin:0 8px 8px 0;
+  border-radius:999px; border:2px solid #E4DECF; background:#fff; color:var(--text); font-size:15px; font-weight:700;
+}
+.chip.sel{ background:var(--main); color:#fff; border-color:var(--main); }
+.chip.add{ border-style:dashed; color:var(--main); border-color:var(--main); background:#fff; }
+.btn-primary{ background:var(--main); color:#fff; border:none; border-radius:12px; padding:14px; font-size:16px; font-weight:800; width:100%; }
+.btn-accent{ background:var(--accent); color:#fff; border:none; border-radius:12px; padding:14px 18px; font-size:17px; font-weight:800; min-height:48px; }
+.btn-ghost{ background:#fff; color:var(--main); border:2px solid #E4DECF; border-radius:12px; padding:12px; font-size:15px; font-weight:800; width:100%; }
+.btn-sub{ background:none; border:none; color:var(--main); font-weight:800; font-size:14px; padding:8px; min-height:40px; }
+input[type=text], textarea{
+  width:100%; font-family:inherit; font-size:16px; /* 16px以上でSafariの自動ズーム防止 */
+  padding:12px; border:2px solid #E4DECF; border-radius:10px; background:#fff; color:var(--text);
+}
+textarea{ line-height:1.7; min-height:96px; resize:vertical; }
+label.f{ display:block; font-weight:800; font-size:14px; margin:16px 0 8px; }
+label.f .opt{ color:var(--muted); font-weight:700; font-size:12px; margin-left:6px; }
+.error{ color:var(--accent); font-weight:800; font-size:14px; margin:6px 0; }
+.section-title{ font-size:15px; font-weight:800; margin:20px 0 8px; color:var(--main); }
+.hint{ color:var(--muted); font-size:13px; line-height:1.6; }
+:focus-visible{ outline:3px solid #F0B429; outline-offset:2px; } /* フォーカスリングは消さない */
+
+/* ---- 日数バッジの色 ---- */
+.day{ font-size:13px; font-weight:800; }
+.day-first{ color:var(--blue); }
+.day-done{ color:var(--green); }
+.day-grey{ color:var(--grey); }
+.day-orange{ color:var(--orange); }
+.day-red{ color:var(--red); }
+
+/* ---- ホーム：フィルタ ---- */
+.filterbar{ background:var(--card); border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.06); padding:14px; margin-bottom:14px; }
+.filterbar .lbl{ font-size:13px; font-weight:800; color:var(--muted); margin-bottom:8px; }
+.toggle-row{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding-top:12px; border-top:1px solid #EFEADC; }
+.switch{ position:relative; width:52px; height:30px; }
+.switch input{ opacity:0; width:0; height:0; }
+.switch .track{ position:absolute; inset:0; background:#D8D2C4; border-radius:999px; transition:background .15s; }
+.switch .knob{ position:absolute; top:3px; left:3px; width:24px; height:24px; background:#fff; border-radius:50%; transition:transform .15s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.switch input:checked + .track{ background:var(--main); }
+.switch input:checked + .track + .knob{ transform:translateX(22px); }
+
+/* ---- ダイヤモンド ---- */
+.diamond-wrap{ background:linear-gradient(180deg,#1B5E3A,#164e30); border-radius:16px; padding:14px 16px; margin-bottom:14px; color:#fff; text-align:center; position:relative; overflow:hidden; }
+.diamond-wrap svg{ width:170px; height:140px; display:block; margin:0 auto; }
+.score-line{ display:flex; justify-content:center; align-items:baseline; gap:6px; margin-top:2px; }
+.score-line .big{ font-size:26px; font-weight:900; }
+.score-line small{ opacity:.85; font-size:13px; font-weight:700; }
+.runner{ transition:transform .4s cubic-bezier(.34,1.4,.5,1); }
+.base{ transition:fill .3s, stroke .3s; }
+.homerun-flash{ animation:hrflash .6s ease; }
+@keyframes hrflash{ 0%{filter:brightness(1);} 30%{filter:brightness(2.2);} 100%{filter:brightness(1);} }
+.hr-overlay{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;
+  background:rgba(217,59,50,.0); color:#fff; font-size:30px; font-weight:900; opacity:0;
+}
+.hr-overlay.show{ animation:hrshow .8s ease forwards; }
+@keyframes hrshow{ 0%{opacity:0; transform:scale(.6);} 20%{opacity:1; transform:scale(1.05);} 80%{opacity:1;} 100%{opacity:0;} }
+
+/* ---- メニューカード（ホーム） ---- */
+.menucard .top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.menucard .name{ font-size:24px; font-weight:800; line-height:1.25; }
+.menucard.done .name{ color:var(--muted); }
+.menucard .meta{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.equip{ display:inline-flex; align-items:center; gap:3px; font-size:13px; font-weight:700; color:var(--text); background:#F3EFE3; padding:3px 8px; border-radius:8px; }
+.detail{ margin-top:12px; font-size:16px; line-height:1.7; white-space:pre-wrap; display:none; }
+.menucard.open .detail{ display:block; }
+.detail .src{ display:block; margin-top:10px; font-size:13px; color:var(--muted); font-weight:700; }
+.card-actions{ display:flex; gap:10px; align-items:center; margin-top:14px; }
+.card-actions .btn-accent{ flex:1; }
+.done-badge{ flex:1; text-align:center; background:#E6F4ED; color:var(--green); font-weight:800; padding:14px; border-radius:12px; }
+.expand-hint{ color:var(--muted); font-size:13px; font-weight:700; }
+
+/* ---- 一覧 ---- */
+.listrow{ background:var(--card); border-radius:12px; box-shadow:0 1px 5px rgba(0,0,0,.05); padding:14px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.listrow .l .nm{ font-size:17px; font-weight:800; }
+.listrow .l .sub{ margin-top:6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.fab{ position:fixed; right:16px; bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 14px); z-index:25;
+  background:var(--accent); color:#fff; border:none; border-radius:999px; padding:14px 20px; font-size:16px; font-weight:800; box-shadow:0 4px 14px rgba(217,59,50,.4); }
+.filters-inline{ display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:6px; -webkit-overflow-scrolling:touch; }
+.filters-inline::-webkit-scrollbar{ display:none; }
+.selbox{ font-family:inherit; font-size:15px; font-weight:700; padding:9px 12px; border:2px solid #E4DECF; border-radius:10px; background:#fff; color:var(--text); min-height:44px; }
+
+/* ---- モーダル画面（フォーム・設定） ---- */
+.overlay{ position:fixed; inset:0; z-index:50; background:var(--bg); display:none; flex-direction:column; }
+.overlay.active{ display:flex; }
+.overlay .obar{ position:sticky; top:0; background:var(--main); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px; }
+.overlay .obar h2{ font-size:17px; margin:0; font-weight:800; }
+.overlay .obar button{ background:none; border:none; color:#fff; font-size:15px; font-weight:800; padding:8px; min-height:44px; }
+.overlay .obody{ overflow-y:auto; padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 30px); flex:1; }
+
+/* ---- 選択肢管理 ---- */
+.opt-row{ display:flex; align-items:center; gap:8px; background:#fff; border:1px solid #EFEADC; border-radius:10px; padding:8px 10px; margin-bottom:8px; }
+.opt-row .dot{ width:16px; height:16px; border-radius:50%; flex:0 0 auto; }
+.opt-row .txt{ flex:1; font-weight:700; }
+.opt-row input.rename{ flex:1; }
+.opt-row button{ background:none; border:none; font-size:18px; padding:6px; min-width:40px; min-height:40px; }
+.swatches{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.swatch{ width:34px; height:34px; border-radius:50%; border:3px solid transparent; }
+.swatch.sel{ border-color:var(--text); }
+
+/* ---- トースト ---- */
+#toast{ position:fixed; left:50%; bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 20px); transform:translateX(-50%) translateY(20px);
+  background:rgba(42,38,34,.95); color:#fff; padding:12px 18px; border-radius:999px; font-weight:800; font-size:14px; z-index:80; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; }
+#toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+.empty{ text-align:center; color:var(--muted); font-weight:700; padding:40px 20px; line-height:1.8; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ transition:none !important; animation:none !important; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚾ きょうの れんしゅう</h1>
+  <button class="gear tap" aria-label="せってい" onclick="openSettings()">⚙️</button>
+</header>
+
+<main>
+  <section id="screen-home" class="screen active"></section>
+  <section id="screen-list" class="screen"></section>
+</main>
+
+<nav class="tabbar">
+  <button id="tab-home" class="active tap" onclick="switchTab('home')"><span class="ic">⚾</span>きょう</button>
+  <button id="tab-list" class="tap" onclick="switchTab('list')"><span class="ic">📋</span>メニュー</button>
+</nav>
+
+<!-- 追加・編集フォーム -->
+<div id="overlay-form" class="overlay">
+  <div class="obar">
+    <button class="tap" onclick="closeForm()">← やめる</button>
+    <h2 id="form-title">メニューを ついかする</h2>
+    <button class="tap" onclick="saveMenuFromForm()">ほぞん</button>
+  </div>
+  <div class="obody" id="form-body"></div>
+</div>
+
+<!-- 設定 -->
+<div id="overlay-settings" class="overlay">
+  <div class="obar">
+    <button class="tap" onclick="closeSettings()">← とじる</button>
+    <h2>せってい</h2>
+    <span style="width:44px"></span>
+  </div>
+  <div class="obody" id="settings-body"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================================
+   ★★★ 設定エリア（変更するのは基本ここだけ）★★★
+   - COLORS：アプリ全体の色
+   - COLOR_PALETTE：カテゴリを追加するときに選べる色見本
+   - SUGGEST_PLAN：ホームで各カテゴリから何個ずつ提案するか（カテゴリの並び順）
+   - EQUIP_ICON：器具の絵文字（なければ・が出る）
+   - INITIAL_MASTERS：選択肢の初期値（カテゴリ・場所・器具・教わった場所）
+   - INITIAL_MENUS：初期メニュー15個
+   ※ これらは「初回起動時の初期値」です。起動後はアプリ内で編集でき、
+     localStorage に保存されたものが使われます。
+   ========================================================================= */
+const STORAGE_PREFIX = "baseball-practice-v1";
+
+const COLORS = {
+  bg:"#F7F4EC",      // 背景：内野の土に近い生成り
+  main:"#1B5E3A",    // メイン：芝のグリーン
+  accent:"#D93B32",  // アクセント：ボールの赤い縫い目
+  line:"#FFFFFF",    // ライン：区切り線
+  text:"#2A2622"     // 文字：黒よりやや茶
+};
+
+const COLOR_PALETTE = ["#3A7BD5","#7E57C2","#E8833A","#2E9E7B","#D93B32","#E0A200","#5C6BC0","#C2185B","#00897B","#795548"];
+
+// ホームでの提案数（INITIAL_MASTERS.categories の並び順に対応）
+// 例：[1,1,2] = 1番目のカテゴリから1個・2番目から1個・3番目から2個 = 合計4個
+const SUGGEST_PLAN = [1, 1, 2];
+
+const EQUIP_ICON = {
+  "ボール":"⚾","バット":"🏏","グローブ":"🧤","ティースタンド":"🟠","ネット":"🥅",
+  "カラーコーン":"🔺","トレーニングチューブ":"➰","マット":"🟦","なわとび":"🪢","タオル":"🧻"
+};
+
+const INITIAL_MASTERS = {
+  categories:[
+    { id:"c_1", label:"ストレッチ", color:"#3A7BD5" },
+    { id:"c_2", label:"体幹",       color:"#7E57C2" },
+    { id:"c_3", label:"技術",       color:"#E8833A" }
+  ],
+  places:[ { id:"p_1", label:"家" }, { id:"p_2", label:"室内" }, { id:"p_3", label:"外" } ],
+  equipment:[
+    {id:"e_1",label:"ボール"},{id:"e_2",label:"バット"},{id:"e_3",label:"グローブ"},{id:"e_4",label:"ティースタンド"},
+    {id:"e_5",label:"ネット"},{id:"e_6",label:"カラーコーン"},{id:"e_7",label:"トレーニングチューブ"},
+    {id:"e_8",label:"マット"},{id:"e_9",label:"なわとび"},{id:"e_10",label:"タオル"}
+  ],
+  sources:[
+    {id:"s_1",label:"チームの練習"},{id:"s_2",label:"コーチ"},{id:"s_3",label:"おうちの人"},
+    {id:"s_4",label:"YouTube"},{id:"s_5",label:"本"},{id:"s_6",label:"自分で考えた"}
+  ]
+};
+
+// 初期メニュー15個（教わった場所は null＝あとで埋められる）
+const INITIAL_MENUS = [
+  // --- ストレッチ 4 ---
+  {id:"m_001",name:"かたまわし",category:"ストレッチ",places:["家","室内","外"],equipment:[],source:null,
+   detail:"りょうてを 大きくまわそう。前まわし10かい、うしろまわし10かい。かたを ぐるっと 大きくね。"},
+  {id:"m_002",name:"こかんせつストレッチ",category:"ストレッチ",places:["家","室内","外"],equipment:[],source:null,
+   detail:"足を 大きくひらいて こしを おとす。左右10びょうずつ。むりせず「いた気もちいい」くらいで。"},
+  {id:"m_003",name:"アキレスけんのばし",category:"ストレッチ",places:["家","室内","外"],equipment:[],source:null,
+   detail:"足を 前とうしろに ひらいて、うしろの足の かかとを ゆかに つける。左右20びょうずつ。"},
+  {id:"m_004",name:"たいそくのばし",category:"ストレッチ",places:["家","室内","外"],equipment:[],source:null,
+   detail:"手を 上にのばして、体を よこに たおす。左右10びょうずつ。おなかの よこが のびるのを かんじよう。"},
+  // --- 体幹 4 ---
+  {id:"m_005",name:"プランク",category:"体幹",places:["家","室内"],equipment:["マット"],source:null,
+   detail:"ひじを ついて 30びょう キープ×3セット。おしりが 上がらないように まっすぐ！"},
+  {id:"m_006",name:"かた足バランス",category:"体幹",places:["家","室内","外"],equipment:[],source:null,
+   detail:"かた足で 立って 30びょう キープ。左右ずつ。ぐらぐらしても だいじょうぶ、目を 前に。"},
+  {id:"m_007",name:"もも上げ",category:"体幹",places:["家","室内","外"],equipment:[],source:null,
+   detail:"その場で ももを 高く上げて 30かい。ひざを こしの 高さまで、リズムよく。"},
+  {id:"m_008",name:"スーパーマン",category:"体幹",places:["家","室内"],equipment:["マット"],source:null,
+   detail:"うつぶせで 手と足を 上げて 10びょう×3。せなかを つかって ぴんと のばそう。"},
+  // --- 技術 7 ---
+  {id:"m_009",name:"すぶり",category:"技術",places:["家","室内","外"],equipment:["バット"],source:null,
+   detail:"バットを 10かい ふろう。ボールを 見るつもりで、さいごまで ふりきる。"},
+  {id:"m_010",name:"シャドーピッチング",category:"技術",places:["家","室内","外"],equipment:["タオル"],source:null,
+   detail:"タオルを もって とうきゅうフォーム 10かい。うでを しっかり ふって かたを ならそう。"},
+  {id:"m_011",name:"かべあて",category:"技術",places:["外"],equipment:["ボール","グローブ"],source:null,
+   detail:"かべに ボールを なげて、はねかえりを キャッチ×20。だんだん つよく なげてみよう。"},
+  {id:"m_012",name:"ゴロとり",category:"技術",places:["室内","外"],equipment:["ボール","グローブ"],source:null,
+   detail:"ころがってくる ボールを ひくく かまえて キャッチ×20。おへそで とる きもちで。"},
+  {id:"m_013",name:"トスバッティング",category:"技術",places:["室内","外"],equipment:["ボール","バット","ネット"],source:null,
+   detail:"ななめから トスしてもらった ボールを うつ×20。ミートを ていねいに。"},
+  {id:"m_014",name:"ティーだげき",category:"技術",places:["室内","外"],equipment:["ボール","バット","ティースタンド","ネット"],source:null,
+   detail:"ティーに おいた ボールを うつ×20。したから 上へ、するどく ふろう。"},
+  {id:"m_015",name:"キャッチボール",category:"技術",places:["外"],equipment:["ボール","グローブ"],source:null,
+   detail:"あいてと キャッチボール。あいての むねを ねらって なげよう。10ぷんくらい。"}
+];
+
+/* =========================================================================
+   データ管理（localStorage）
+   ========================================================================= */
+// アプリ全体のデータ。{ masters, menus, history, state }
+let DB = null;
+
+// localStorage のキーを作る
+function key(name){ return STORAGE_PREFIX + "-" + name; }
+
+// 1項目を読み込む（なければ既定値）
+function loadKey(name, fallback){
+  try{ const v = localStorage.getItem(key(name)); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+// 1項目を保存する
+function saveKey(name, value){
+  try{ localStorage.setItem(key(name), JSON.stringify(value)); }
+  catch(e){ toast("ほぞんに しっぱいしました"); }
+}
+
+// 起動時にデータを読み込む（初回は初期値をコピー）
+function loadDB(){
+  DB = {
+    masters: loadKey("masters", deepCopy(INITIAL_MASTERS)),
+    menus:   loadKey("menus",   deepCopy(INITIAL_MENUS)),
+    history: loadKey("history", []),
+    state:   loadKey("state",   { lastPlace:"家", equipmentOn:false, equipment:[], totalScore:0, today:null })
+  };
+  // 保存済みでも足りない選択肢種別があれば補完（将来の追加に強くする）
+  ["categories","places","equipment","sources"].forEach(k=>{ if(!DB.masters[k]) DB.masters[k]=deepCopy(INITIAL_MASTERS[k]); });
+}
+function saveMasters(){ saveKey("masters", DB.masters); }
+function saveMenus(){ saveKey("menus", DB.menus); }
+function saveHistory(){ saveKey("history", DB.history); }
+function saveState(){ saveKey("state", DB.state); }
+
+// オブジェクトの深いコピー
+function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* =========================================================================
+   日付・経過日数
+   ========================================================================= */
+// 今日の日付を YYYY-MM-DD で返す
+function todayStr(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+// 2つの YYYY-MM-DD の日数差（b - a）
+function daysBetween(a, b){
+  const da = new Date(a+"T00:00:00"), db = new Date(b+"T00:00:00");
+  return Math.round((db - da) / 86400000);
+}
+// あるメニューの最終実施日（なければ null）
+function lastDoneDate(menuId){
+  let last = null;
+  for(const h of DB.history){ if(h.menuId===menuId){ if(!last || h.date>last) last=h.date; } }
+  return last;
+}
+// 経過日数（未実施は 9999＝最優先）
+function elapsedDays(menuId){
+  const last = lastDoneDate(menuId);
+  return last ? daysBetween(last, todayStr()) : 9999;
+}
+// 今日やったか
+function doneToday(menuId){
+  const t = todayStr();
+  return DB.history.some(h => h.menuId===menuId && h.date===t);
+}
+// 日数の表示ラベル（テキストと色クラスを返す）
+function dayLabel(menuId){
+  const last = lastDoneDate(menuId);
+  if(!last) return { text:"はじめて！", cls:"day-first" };
+  const d = daysBetween(last, todayStr());
+  if(d===0) return { text:"きょう できた！", cls:"day-done" };
+  if(d===1) return { text:"きのう やった", cls:"day-grey" };
+  if(d<=6)  return { text:d+"日前", cls:"day-grey" };
+  if(d<=13) return { text:d+"日前", cls:"day-orange" };
+  return { text:d+"日前 ひさしぶり！", cls:"day-red" };
+}
+
+/* =========================================================================
+   提案ロジック（最近やってないメニューを優先／同日は安定）
+   ========================================================================= */
+// 文字列から 0〜1 の擬似乱数を作る（日付をシードにするために使う）
+function seededValue(str){
+  let h = 2166136261;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ((h >>> 0) % 100000) / 100000;
+}
+// 並び替え：経過日数の降順。同じ日数どうしは日付シードでシャッフル（同日内は安定）
+function sortByElapsed(a, b){
+  const ea = elapsedDays(a.id), eb = elapsedDays(b.id);
+  if(eb !== ea) return eb - ea;
+  return seededValue(todayStr()+a.id) - seededValue(todayStr()+b.id);
+}
+// いまのフィルタ条件でメニューを絞り込む
+function filterByCondition(list){
+  const place = DB.state.lastPlace;
+  let pool = list.filter(m => m.places.includes(place));
+  if(DB.state.equipmentOn){
+    const have = DB.state.equipment;
+    pool = pool.filter(m => m.equipment.every(e => have.includes(e)));
+  }
+  return pool;
+}
+// きょうの提案メニュー（idの配列）を作る
+function generateSuggestion(){
+  const pool = filterByCondition(DB.menus);
+  const ids = [];
+  DB.masters.categories.forEach((cat, i) => {
+    const need = SUGGEST_PLAN[i] || 0;
+    if(need <= 0) return;
+    const inCat = pool.filter(m => m.category === cat.label).sort(sortByElapsed);
+    inCat.slice(0, need).forEach(m => ids.push(m.id)); // なければその枠は飛ばす（他カテゴリで埋めない）
+  });
+  return ids;
+}
+// いまの条件の「合いことば」。条件が同じなら同じ提案を再利用する
+function suggestSignature(){
+  const s = DB.state;
+  const eq = s.equipmentOn ? [...s.equipment].sort().join(",") : "";
+  return todayStr()+"|"+s.lastPlace+"|"+(s.equipmentOn?"1":"0")+"|"+eq;
+}
+// きょうの提案を用意（同じ条件ならリロードしても同じ、差し替え結果も保持）
+function ensureTodaySuggestion(){
+  const sig = suggestSignature();
+  const t = DB.state.today;
+  if(!t || t.signature !== sig){
+    DB.state.today = { signature:sig, menuIds:generateSuggestion(), scored:false };
+    saveState();
+  }
+  return DB.state.today;
+}
+// 1枚だけ別のメニューに差し替える（同じカテゴリの次の候補へ）
+function swapCard(menuId){
+  const today = DB.state.today;
+  const menu = getMenu(menuId);
+  if(!menu) return;
+  const pool = filterByCondition(DB.menus)
+    .filter(m => m.category === menu.category)
+    .sort(sortByElapsed);
+  const shown = new Set(today.menuIds);
+  const next = pool.find(m => !shown.has(m.id));
+  if(!next){ toast("ほかに ないよ"); return; }
+  today.menuIds[today.menuIds.indexOf(menuId)] = next.id;
+  saveState();
+  renderHome();
+}
+// できた！を記録／取り消し（トグル）
+function toggleDone(menuId){
+  const t = todayStr();
+  const idx = DB.history.findIndex(h => h.menuId===menuId && h.date===t);
+  if(idx>=0){ DB.history.splice(idx,1); }   // もう一度おすと取り消し
+  else { DB.history.push({ menuId, date:t }); }
+  saveHistory();
+  checkHomeRun();
+  renderHome();
+}
+// 4つ完了したらホームイン（得点は1日1回だけ）
+function checkHomeRun(){
+  const t = DB.state.today;
+  if(!t || t.menuIds.length===0) return;
+  const done = t.menuIds.filter(id => doneToday(id)).length;
+  if(done >= t.menuIds.length && !t.scored){
+    t.scored = true;
+    DB.state.totalScore = (DB.state.totalScore||0) + 1;
+    saveState();
+    playHomeRun();
+  }
+}
+
+/* =========================================================================
+   画面切り替え
+   ========================================================================= */
+let currentTab = "home";
+// 下タブを切り替える
+function switchTab(tab){
+  currentTab = tab;
+  document.getElementById("screen-home").classList.toggle("active", tab==="home");
+  document.getElementById("screen-list").classList.toggle("active", tab==="list");
+  document.getElementById("tab-home").classList.toggle("active", tab==="home");
+  document.getElementById("tab-list").classList.toggle("active", tab==="list");
+  document.querySelector("main").scrollTo(0,0);
+  if(tab==="home") renderHome(); else renderList();
+}
+
+/* =========================================================================
+   ホーム画面（きょうの練習）
+   ========================================================================= */
+// ホーム画面を描く
+function renderHome(){
+  const today = ensureTodaySuggestion();
+  const s = DB.state;
+  const doneCount = today.menuIds.filter(id => doneToday(id)).length;
+
+  let html = "";
+  // ダイヤモンド進捗
+  html += renderDiamond(doneCount, s.totalScore||0);
+  // フィルタ
+  html += renderFilterBar();
+  // メニューカード
+  if(today.menuIds.length === 0){
+    html += `<div class="empty">この じょうけんで できる メニューが ありません。<br>ばしょや 器具を かえるか、＋ボタンで メニューを ついかしてね。</div>`;
+  } else {
+    html += `<div class="hint" style="margin:2px 0 12px">きょうの メニュー ${today.menuIds.length}こ。カードを タップすると やりかたが 出るよ。</div>`;
+    today.menuIds.forEach((id, i) => { html += renderMenuCard(id, i); });
+  }
+  document.getElementById("screen-home").innerHTML = html;
+}
+
+// 野球ダイヤモンド（0〜4でランナーが進む）
+function renderDiamond(doneCount, totalScore){
+  // 塁の座標：ホーム→1塁→2塁→3塁→ホーム
+  const bases = [ [85,118], [140,72], [85,26], [30,72] ]; // home,1st,2nd,3rd
+  const runnerPos = bases[doneCount % 4]; // 4のときは home に戻る
+  const baseDot = (i, cx, cy) => {
+    const reached = doneCount >= (i===0 ? 0 : i);
+    const fill = reached ? "#FFD54A" : "rgba(255,255,255,.85)";
+    return `<rect class="base" x="${cx-6}" y="${cy-6}" width="12" height="12" rx="2" transform="rotate(45 ${cx} ${cy})" fill="${fill}"/>`;
+  };
+  const svg = `
+    <svg id="diamond-svg" viewBox="0 0 170 140" aria-label="ダイヤモンド しんちょく">
+      <polygon points="85,118 140,72 85,26 30,72" fill="rgba(255,255,255,.10)" stroke="#fff" stroke-width="2.5"/>
+      ${baseDot(1,140,72)}${baseDot(2,85,26)}${baseDot(3,30,72)}${baseDot(0,85,118)}
+      <g class="runner" transform="translate(${runnerPos[0]},${runnerPos[1]})">
+        <circle r="9" fill="#D93B32" stroke="#fff" stroke-width="2.5"/>
+      </g>
+    </svg>`;
+  return `<div class="diamond-wrap" id="diamond-wrap">
+      ${svg}
+      <div class="score-line"><span class="big num">${doneCount}</span><small>/ ${DB.state.today?DB.state.today.menuIds.length:4} るい すすんだ</small></div>
+      <div class="hint" style="color:rgba(255,255,255,.85);margin-top:4px">これまでに <span class="num" style="font-size:16px;font-weight:900">${totalScore}</span> てん</div>
+      <div class="hr-overlay" id="hr-overlay">ホームイン！ 1てん!!</div>
+    </div>`;
+}
+
+// ホーム上部のフィルタ（場所・器具しぼり）
+function renderFilterBar(){
+  const s = DB.state;
+  const placeChips = DB.masters.places.map(p =>
+    `<button class="chip tap ${s.lastPlace===p.label?'sel':''}" onclick="setPlace('${esc(p.label)}')">${escHtml(p.label)}</button>`
+  ).join("");
+  let eqList = "";
+  if(s.equipmentOn){
+    eqList = `<div style="margin-top:10px">` + DB.masters.equipment.map(e =>
+      `<button class="chip tap ${s.equipment.includes(e.label)?'sel':''}" onclick="toggleHaveEquip('${esc(e.label)}')">${iconFor(e.label)} ${escHtml(e.label)}</button>`
+    ).join("") + `</div>`;
+  }
+  return `<div class="filterbar">
+    <div class="lbl">きょう どこで やる？</div>
+    <div>${placeChips}</div>
+    <div class="toggle-row">
+      <span style="font-weight:800;font-size:14px">もっている 器具で しぼる</span>
+      <label class="switch"><input type="checkbox" ${s.equipmentOn?'checked':''} onchange="toggleEquipFilter(this.checked)"><span class="track"></span><span class="knob"></span></label>
+    </div>
+    ${eqList}
+  </div>`;
+}
+
+// メニューカード1枚
+function renderMenuCard(menuId, index){
+  const m = getMenu(menuId);
+  if(!m) return "";
+  const done = doneToday(menuId);
+  const dl = dayLabel(menuId);
+  const cat = getCategory(m.category);
+  const badge = cat
+    ? `<span class="badge" style="background:${hexA(cat.color,0.16)};color:${cat.color}">${escHtml(cat.label)}</span>`
+    : `<span class="badge" style="background:#eee;color:#888">みせってい</span>`;
+  const equips = m.equipment.map(e => `<span class="equip">${iconFor(e)} ${escHtml(e)}</span>`).join("");
+  const srcLine = m.source ? `<span class="src">おしえてくれた人：${escHtml(m.source)}</span>` : "";
+  const action = done
+    ? `<div class="done-badge">✓ できた！</div><button class="btn-sub tap" onclick="event.stopPropagation();toggleDone('${menuId}')">もどす</button>`
+    : `<button class="btn-accent tap" onclick="event.stopPropagation();toggleDone('${menuId}')">できた！</button>
+       <button class="btn-sub tap" onclick="event.stopPropagation();swapCard('${menuId}')">べつのに する</button>`;
+  return `<div class="card menucard ${done?'done':''}" id="card-${menuId}" onclick="toggleCardOpen('${menuId}')">
+    <div class="top">
+      <div class="name">${escHtml(m.name)}</div>
+      <span class="day ${dl.cls}" style="white-space:nowrap;padding-top:6px">${dl.text}</span>
+    </div>
+    <div class="meta">${badge}${equips}<span class="expand-hint">▼ やりかた</span></div>
+    <div class="detail">${escHtml(m.detail||"（やりかたは まだ ないよ）")}${srcLine}</div>
+    <div class="card-actions">${action}</div>
+  </div>`;
+}
+// カードの開閉
+function toggleCardOpen(menuId){ document.getElementById("card-"+menuId).classList.toggle("open"); }
+// 場所を選ぶ
+function setPlace(label){ DB.state.lastPlace = label; saveState(); renderHome(); }
+// 器具しぼりのON/OFF
+function toggleEquipFilter(on){ DB.state.equipmentOn = on; saveState(); renderHome(); }
+// もっている器具のチェック
+function toggleHaveEquip(label){
+  const arr = DB.state.equipment;
+  const i = arr.indexOf(label);
+  if(i>=0) arr.splice(i,1); else arr.push(label);
+  saveState(); renderHome();
+}
+// ホームイン演出
+function playHomeRun(){
+  const wrap = document.getElementById("diamond-wrap");
+  const ov = document.getElementById("hr-overlay");
+  if(wrap){ wrap.classList.add("homerun-flash"); setTimeout(()=>wrap.classList.remove("homerun-flash"),600); }
+  if(ov){ ov.classList.add("show"); setTimeout(()=>ov.classList.remove("show"),800); }
+}
+
+/* =========================================================================
+   メニュー一覧
+   ========================================================================= */
+let listFilter = { category:"", place:"", source:"", sort:"long" }; // long=しばらくやってない順
+// 一覧画面を描く
+function renderList(){
+  const cats = optionsToSelect(DB.masters.categories, listFilter.category, "カテゴリ：ぜんぶ");
+  const places = optionsToSelect(DB.masters.places, listFilter.place, "ばしょ：ぜんぶ");
+  const srcs = optionsToSelect(DB.masters.sources, listFilter.source, "教わった：ぜんぶ");
+  const sortSel = `<select class="selbox" onchange="setListSort(this.value)">
+      <option value="long"  ${listFilter.sort==="long"?"selected":""}>しばらく やってない順</option>
+      <option value="recent"${listFilter.sort==="recent"?"selected":""}>さいきん やった順</option>
+      <option value="new"   ${listFilter.sort==="new"?"selected":""}>ついかした順</option>
+    </select>`;
+
+  let rows = getFilteredSortedMenus();
+  let list = "";
+  if(rows.length===0){
+    list = `<div class="empty">メニューが ありません。<br>右下の ＋ボタンから ついかしてね。</div>`;
+  } else {
+    list = rows.map(m => {
+      const dl = dayLabel(m.id);
+      const cat = getCategory(m.category);
+      const badge = cat ? `<span class="badge" style="background:${hexA(cat.color,0.16)};color:${cat.color}">${escHtml(cat.label)}</span>` : "";
+      return `<div class="listrow tap" onclick="openMenuDetail('${m.id}')">
+        <div class="l"><div class="nm">${escHtml(m.name)}</div>
+          <div class="sub">${badge}<span class="day ${dl.cls}">${dl.text}</span></div></div>
+        <span style="color:var(--muted);font-size:20px">›</span>
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("screen-list").innerHTML = `
+    <div class="filters-inline">${cats}${places}${srcs}</div>
+    <div class="filters-inline">${sortSel}</div>
+    <div style="margin-top:6px">${list}</div>
+    <button class="fab tap" onclick="openForm(null)">＋ メニューを ついか</button>`;
+}
+// セレクトボックス用HTML
+function optionsToSelect(opts, current, allLabel){
+  const o = [`<option value="">${allLabel}</option>`]
+    .concat(opts.map(x => `<option value="${esc(x.label)}" ${current===x.label?"selected":""}>${escHtml(x.label)}</option>`));
+  const kind = allLabel.includes("カテゴリ") ? "category" : allLabel.includes("ばしょ") ? "place" : "source";
+  return `<select class="selbox" onchange="setListFilter('${kind}',this.value)">${o.join("")}</select>`;
+}
+function setListFilter(kind, val){ listFilter[kind]=val; renderList(); }
+function setListSort(val){ listFilter.sort=val; renderList(); }
+// フィルタ＋並び替え後のメニュー配列
+function getFilteredSortedMenus(){
+  let rows = DB.menus.filter(m =>
+    (!listFilter.category || m.category===listFilter.category) &&
+    (!listFilter.place || m.places.includes(listFilter.place)) &&
+    (!listFilter.source || m.source===listFilter.source)
+  );
+  if(listFilter.sort==="long")      rows.sort((a,b)=> elapsedDays(b.id)-elapsedDays(a.id));
+  else if(listFilter.sort==="recent") rows.sort((a,b)=> elapsedDays(a.id)-elapsedDays(b.id));
+  else rows = rows.slice().reverse(); // ついかした順（新しいものが上）
+  return rows;
+}
+
+// メニュー詳細（一覧からタップ）→ 編集・削除
+function openMenuDetail(menuId){
+  const m = getMenu(menuId);
+  if(!m) return;
+  const cat = getCategory(m.category);
+  const badge = cat ? `<span class="badge" style="background:${hexA(cat.color,0.16)};color:${cat.color}">${escHtml(cat.label)}</span>` : "";
+  const equips = m.equipment.length ? m.equipment.map(e=>`<span class="equip">${iconFor(e)} ${escHtml(e)}</span>`).join("") : `<span class="hint">なし</span>`;
+  openOverlay("form", "メニューの ちゅうしん", `
+    <div class="obar" style="position:static;background:transparent;color:var(--text);padding:0;display:block">
+      <div class="obar" hidden></div></div>`, false);
+  // フォームオーバーレイを詳細表示に流用
+  document.getElementById("form-title").textContent = "メニュー";
+  document.querySelector("#overlay-form .obar button:last-child").style.visibility = "hidden";
+  document.getElementById("form-body").innerHTML = `
+    <div class="card">
+      <div class="name" style="font-size:24px;font-weight:800">${escHtml(m.name)}</div>
+      <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${badge}
+        <span class="day ${dayLabel(m.id).cls}">${dayLabel(m.id).text}</span></div>
+      <div style="margin:10px 0"><b>ばしょ：</b>${m.places.map(escHtml).join("・")||"—"}</div>
+      <div style="margin:10px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b>器具：</b>${equips}</div>
+      <div style="margin:10px 0"><b>教わった場所：</b>${m.source?escHtml(m.source):"みせってい"}</div>
+      <div style="margin-top:12px;white-space:pre-wrap;line-height:1.7">${escHtml(m.detail||"（やりかたは まだ ないよ）")}</div>
+    </div>
+    <button class="btn-primary tap" onclick="openForm('${m.id}')">✏️ へんしゅうする</button>
+    <button class="btn-ghost tap" style="margin-top:10px;color:var(--accent);border-color:var(--accent)" onclick="deleteMenu('${m.id}')">🗑 このメニューを けす</button>`;
+  document.getElementById("overlay-form").classList.add("active");
+}
+// メニュー削除
+function deleteMenu(menuId){
+  const m = getMenu(menuId);
+  if(!m) return;
+  const msg = m.isDefault ? "これは 初期メニューです。ほんとうに けしますか？" : "このメニューを けしますか？";
+  if(!confirm(msg)) return;
+  DB.menus = DB.menus.filter(x => x.id!==menuId);
+  saveMenus();
+  closeForm();
+  toast("けしました");
+  renderList();
+}
+
+/* =========================================================================
+   追加・編集フォーム
+   ========================================================================= */
+let draft = null;          // 編集中のメニュー下書き
+let addingOption = null;   // いま「＋ついかする」で入力中の種別（categories/places/...）
+let pickedColor = COLOR_PALETTE[0];
+
+// フォームを開く（menuId が null なら新規）
+function openForm(menuId){
+  document.querySelector("#overlay-form .obar button:last-child").style.visibility = "visible";
+  if(menuId){
+    const m = getMenu(menuId);
+    draft = { id:m.id, name:m.name, detail:m.detail||"", category:m.category, places:[...m.places], equipment:[...m.equipment], source:m.source, isDefault:m.isDefault, createdAt:m.createdAt };
+    document.getElementById("form-title").textContent = "メニューを へんしゅう";
+  } else {
+    draft = { id:null, name:"", detail:"", category:"", places:[], equipment:[], source:null };
+    document.getElementById("form-title").textContent = "メニューを ついかする";
+  }
+  addingOption = null;
+  document.getElementById("overlay-form").classList.add("active");
+  renderForm();
+}
+function closeForm(){
+  document.getElementById("overlay-form").classList.remove("active");
+  draft = null; addingOption = null;
+}
+// フォームの中身を描く（選択肢を触るたびに呼び直す）
+function renderForm(){
+  const b = document.getElementById("form-body");
+  // 入力中の name/detail は draft から復元される
+  b.innerHTML = `
+    <div id="form-error"></div>
+    <label class="f">メニュー名 <span class="opt">ひっす</span></label>
+    <input type="text" id="f-name" value="${escAttr(draft.name)}" oninput="draft.name=this.value" placeholder="れい：すぶり">
+
+    <label class="f">やりかた・コツ <span class="opt">なくてもOK</span></label>
+    <textarea id="f-detail" oninput="draft.detail=this.value" placeholder="かいすう・びょうすう・コツを かこう">${escHtml(draft.detail)}</textarea>
+
+    <label class="f">カテゴリ <span class="opt">ひっす・1つ</span></label>
+    ${chipGroupHtml("categories", "cat")}
+
+    <label class="f">ばしょ <span class="opt">ひっす・いくつでも</span></label>
+    ${chipGroupHtml("places", "place")}
+
+    <label class="f">つかう 器具 <span class="opt">なくてもOK</span></label>
+    ${chipGroupHtml("equipment", "equip")}
+
+    <label class="f">教わった場所 <span class="opt">なくてもOK・1つ</span></label>
+    ${chipGroupHtml("sources", "source")}
+
+    <div style="height:20px"></div>
+    <button class="btn-primary tap" onclick="saveMenuFromForm()">ほぞんする</button>
+    <button class="btn-ghost tap" style="margin-top:10px" onclick="closeForm()">やめる</button>
+  `;
+}
+// 1つの選択肢グループのチップHTMLを作る
+function chipGroupHtml(type, kind){
+  const opts = DB.masters[type];
+  const isMulti = (type==="places" || type==="equipment");
+  const chips = opts.map(o => {
+    let sel = false;
+    if(kind==="cat")    sel = draft.category===o.label;
+    if(kind==="place")  sel = draft.places.includes(o.label);
+    if(kind==="equip")  sel = draft.equipment.includes(o.label);
+    if(kind==="source") sel = draft.source===o.label;
+    const ic = (type==="equipment") ? iconFor(o.label)+" " : "";
+    return `<button class="chip tap ${sel?'sel':''}" onclick="pickOption('${kind}','${esc(o.label)}')">${ic}${escHtml(o.label)}</button>`;
+  }).join("");
+  // 追加中ならその場に入力欄を出す
+  let adder;
+  if(addingOption===type){
+    const colorRow = (type==="categories")
+      ? `<div class="swatches">${COLOR_PALETTE.map(c=>`<button class="swatch ${pickedColor===c?'sel':''}" style="background:${c}" onclick="pickedColor='${c}';renderForm()"></button>`).join("")}</div>` : "";
+    adder = `<div style="margin-top:6px">
+        <input type="text" id="new-opt-input" placeholder="なまえを いれてね" onkeydown="if(event.key==='Enter'){confirmAddOption('${type}','${kind}')}">
+        ${colorRow}
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn-primary tap" style="flex:1" onclick="confirmAddOption('${type}','${kind}')">ついか</button>
+          <button class="btn-ghost tap" style="flex:1" onclick="addingOption=null;renderForm()">やめる</button>
+        </div></div>`;
+  } else {
+    adder = `<button class="chip add tap" onclick="startAddOption('${type}')">＋ ついかする</button>`;
+  }
+  return `<div>${chips}${adder}</div>`;
+}
+// チップを選ぶ
+function pickOption(kind, label){
+  if(kind==="cat") draft.category = label;
+  if(kind==="place"){ toggleInArray(draft.places, label); }
+  if(kind==="equip"){ toggleInArray(draft.equipment, label); }
+  if(kind==="source") draft.source = (draft.source===label ? null : label);
+  renderForm();
+}
+// 「＋ついかする」を押した
+function startAddOption(type){ addingOption=type; pickedColor=COLOR_PALETTE[0]; renderForm(); setTimeout(()=>{const el=document.getElementById("new-opt-input"); if(el) el.focus();},30); }
+// 追加を確定（マスタに保存し、すぐ選択状態にする）
+function confirmAddOption(type, kind){
+  const el = document.getElementById("new-opt-input");
+  const label = (el.value||"").trim();
+  if(!label){ toast("なまえを いれてね"); return; }
+  const existing = DB.masters[type].find(o=>o.label===label);
+  if(existing){ // 重複は登録しない。既存を選択状態にする
+    selectAddedLabel(kind, label); addingOption=null; renderForm();
+    toast("すでに あるので えらんだよ"); return;
+  }
+  const obj = { id:type[0]+"_"+Date.now(), label };
+  if(type==="categories") obj.color = pickedColor;
+  DB.masters[type].push(obj);
+  saveMasters();
+  selectAddedLabel(kind, label);
+  addingOption=null; renderForm();
+}
+// 追加したものを選択状態にする
+function selectAddedLabel(kind, label){
+  if(kind==="cat") draft.category=label;
+  if(kind==="place" && !draft.places.includes(label)) draft.places.push(label);
+  if(kind==="equip" && !draft.equipment.includes(label)) draft.equipment.push(label);
+  if(kind==="source") draft.source=label;
+}
+// フォームから保存（バリデーションつき）
+function saveMenuFromForm(){
+  if(!draft) return;
+  const err = document.getElementById("form-error");
+  const problems = [];
+  if(!draft.name.trim()) problems.push("メニュー名を いれてください");
+  if(!draft.category) problems.push("カテゴリを えらんでください");
+  if(draft.places.length===0) problems.push("ばしょを 1つ いじょう えらんでください");
+  if(problems.length){
+    if(err) err.innerHTML = problems.map(p=>`<div class="error">・${escHtml(p)}</div>`).join("");
+    document.getElementById("form-body").scrollTop = 0;
+    return;
+  }
+  if(draft.id){ // 編集
+    const m = getMenu(draft.id);
+    m.name=draft.name.trim(); m.detail=draft.detail.trim(); m.category=draft.category;
+    m.places=draft.places; m.equipment=draft.equipment; m.source=draft.source;
+  } else { // 新規
+    DB.menus.push({
+      id:"m_"+Date.now(), name:draft.name.trim(), detail:draft.detail.trim(),
+      category:draft.category, places:draft.places, equipment:draft.equipment,
+      source:draft.source, isDefault:false, createdAt:todayStr()
+    });
+  }
+  saveMenus();
+  closeForm();
+  toast("ほぞんしました");
+  if(currentTab==="list") renderList(); else renderHome();
+}
+
+/* =========================================================================
+   選択肢の管理（設定内）
+   ========================================================================= */
+// あるラベルが 何個のメニューで使われているか
+function usageCount(type, label){
+  return DB.menus.filter(m => {
+    if(type==="categories") return m.category===label;
+    if(type==="places")     return m.places.includes(label);
+    if(type==="equipment")  return m.equipment.includes(label);
+    if(type==="sources")    return m.source===label;
+  }).length;
+}
+// メニューから そのラベルを取り除く（メニュー自体は消さない）
+function removeLabelFromMenus(type, label){
+  DB.menus.forEach(m => {
+    if(type==="categories" && m.category===label) m.category=null;
+    if(type==="places")    m.places = m.places.filter(x=>x!==label);
+    if(type==="equipment") m.equipment = m.equipment.filter(x=>x!==label);
+    if(type==="sources" && m.source===label) m.source=null;
+  });
+}
+// 選択肢を削除（ルールつき）
+function deleteOption(type, id){
+  const arr = DB.masters[type];
+  const item = arr.find(o=>o.id===id);
+  if(!item) return;
+  // カテゴリと場所は必須なので最後の1つは消せない
+  if((type==="categories"||type==="places") && arr.length<=1){ toast("さいごの1つは けせません"); return; }
+  const used = usageCount(type, item.label);
+  if(used>0 && !confirm(used+"この メニューで つかわれています。けしますか？（そのメニューからは この こうもくだけ とりのぞきます）")) return;
+  removeLabelFromMenus(type, item.label);
+  DB.masters[type] = arr.filter(o=>o.id!==id);
+  saveMasters(); saveMenus();
+  renderSettings();
+}
+// 選択肢の名前を変える（メニュー側の参照も更新）
+function renameOption(type, id, newLabel){
+  newLabel = (newLabel||"").trim();
+  if(!newLabel) return;
+  const item = DB.masters[type].find(o=>o.id===id);
+  if(!item || item.label===newLabel) { renderSettings(); return; }
+  if(DB.masters[type].some(o=>o.label===newLabel)){ toast("おなじ なまえが あります"); return; }
+  const old = item.label;
+  DB.menus.forEach(m => {
+    if(type==="categories" && m.category===old) m.category=newLabel;
+    if(type==="places")    m.places = m.places.map(x=>x===old?newLabel:x);
+    if(type==="equipment") m.equipment = m.equipment.map(x=>x===old?newLabel:x);
+    if(type==="sources" && m.source===old) m.source=newLabel;
+  });
+  item.label = newLabel;
+  saveMasters(); saveMenus();
+  renderSettings();
+}
+// 並べ替え（上下）
+function moveOption(type, id, dir){
+  const arr = DB.masters[type];
+  const i = arr.findIndex(o=>o.id===id);
+  const j = i+dir;
+  if(i<0 || j<0 || j>=arr.length) return;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  saveMasters(); renderSettings();
+}
+// カテゴリの色を変える
+function setCategoryColor(id, color){
+  const c = DB.masters.categories.find(o=>o.id===id);
+  if(c){ c.color=color; saveMasters(); renderSettings(); }
+}
+
+/* =========================================================================
+   設定画面
+   ========================================================================= */
+let settingRenameId = null; // いま名前変更中のID
+function openSettings(){ document.getElementById("overlay-settings").classList.add("active"); renderSettings(); }
+function closeSettings(){ document.getElementById("overlay-settings").classList.remove("active"); settingRenameId=null; }
+
+// 設定画面を描く
+function renderSettings(){
+  const b = document.getElementById("settings-body");
+  b.innerHTML = `
+    <div class="section-title">🎛 選択肢を かんりする</div>
+    ${optionManagerHtml("categories","カテゴリ")}
+    ${optionManagerHtml("places","ばしょ")}
+    ${optionManagerHtml("equipment","器具")}
+    ${optionManagerHtml("sources","教わった場所")}
+
+    <div class="section-title">💾 データの ほかん</div>
+    <p class="hint">Safari は しばらく ひらかないと データが きえることが あります。ときどき 書き出して メモに はっておくと あんしんです。</p>
+    <button class="btn-ghost tap" onclick="showExport()">📤 データを 書き出す</button>
+    <textarea id="export-area" style="display:none;margin-top:10px" readonly></textarea>
+    <button class="btn-ghost tap" style="margin-top:10px" onclick="showImport()">📥 データを 読み込む</button>
+    <div id="import-box" style="display:none;margin-top:10px">
+      <textarea id="import-area" placeholder="ここに 書き出した JSON を はりつけてね"></textarea>
+      <button class="btn-primary tap" style="margin-top:8px" onclick="doImport()">読み込む（上書き）</button>
+    </div>
+
+    <div class="section-title">🔄 やりなおし</div>
+    <button class="btn-ghost tap" onclick="reloadInitialMenus()">初期メニューを もう一度 入れる</button>
+    <button class="btn-ghost tap" style="margin-top:10px;color:var(--accent);border-color:var(--accent)" onclick="deleteAllData()">すべての データを けす</button>
+    <div style="height:30px"></div>`;
+}
+// 1種類ぶんの選択肢マネージャHTML
+function optionManagerHtml(type, title){
+  const rows = DB.masters[type].map((o,i) => {
+    const used = usageCount(type,o.label);
+    if(settingRenameId===o.id){
+      return `<div class="opt-row">
+        <input type="text" class="rename" value="${escAttr(o.label)}" id="rename-${o.id}" onkeydown="if(event.key==='Enter')renameOption('${type}','${o.id}',this.value)">
+        <button class="tap" onclick="renameOption('${type}','${o.id}',document.getElementById('rename-${o.id}').value)">✅</button>
+        <button class="tap" onclick="settingRenameId=null;renderSettings()">✖️</button>
+      </div>`;
+    }
+    const dot = (type==="categories") ? `<span class="dot" style="background:${o.color}"></span>` : "";
+    const colorPick = (type==="categories")
+      ? `<div class="swatches" style="width:100%;margin-top:0;padding-left:24px">${COLOR_PALETTE.map(c=>`<button class="swatch ${o.color===c?'sel':''}" style="background:${c};width:26px;height:26px" onclick="setCategoryColor('${o.id}','${c}')"></button>`).join("")}</div>` : "";
+    return `<div style="margin-bottom:8px">
+      <div class="opt-row" style="margin-bottom:${type==='categories'?'4px':'8px'}">
+        ${dot}<span class="txt">${escHtml(o.label)}${used?` <span class="hint">（${used}）</span>`:""}</span>
+        <button class="tap" title="上へ" onclick="moveOption('${type}','${o.id}',-1)">▲</button>
+        <button class="tap" title="下へ" onclick="moveOption('${type}','${o.id}',1)">▼</button>
+        <button class="tap" title="なまえ" onclick="settingRenameId='${o.id}';renderSettings()">✏️</button>
+        <button class="tap" title="けす" onclick="deleteOption('${type}','${o.id}')">🗑</button>
+      </div>${colorPick}
+    </div>`;
+  }).join("");
+  return `<div class="card" style="padding:12px">
+    <div style="font-weight:800;margin-bottom:8px">${title}</div>
+    ${rows}
+    ${settingAdderHtml(type)}
+  </div>`;
+}
+// 設定内の「＋ついかする」
+let settingAddingType = null;
+function settingAdderHtml(type){
+  if(settingAddingType!==type)
+    return `<button class="chip add tap" onclick="settingAddingType='${type}';renderSettings()">＋ ついかする</button>`;
+  const colorRow = (type==="categories")
+    ? `<div class="swatches">${COLOR_PALETTE.map(c=>`<button class="swatch ${pickedColor===c?'sel':''}" style="background:${c}" onclick="pickedColor='${c}';renderSettings()"></button>`).join("")}</div>` : "";
+  return `<div>
+    <input type="text" id="setting-new-input" placeholder="なまえを いれてね">
+    ${colorRow}
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn-primary tap" style="flex:1" onclick="settingAddOption('${type}')">ついか</button>
+      <button class="btn-ghost tap" style="flex:1" onclick="settingAddingType=null;renderSettings()">やめる</button>
+    </div></div>`;
+}
+// 設定から選択肢を追加
+function settingAddOption(type){
+  const el = document.getElementById("setting-new-input");
+  const label = (el.value||"").trim();
+  if(!label){ toast("なまえを いれてね"); return; }
+  if(DB.masters[type].some(o=>o.label===label)){ toast("すでに あります"); settingAddingType=null; renderSettings(); return; }
+  const obj = { id:type[0]+"_"+Date.now(), label };
+  if(type==="categories"){ obj.color=pickedColor; pickedColor=COLOR_PALETTE[0]; }
+  DB.masters[type].push(obj);
+  saveMasters(); settingAddingType=null; renderSettings();
+}
+
+// データ書き出し
+function showExport(){
+  const area = document.getElementById("export-area");
+  area.style.display = "block";
+  area.value = JSON.stringify({ masters:DB.masters, menus:DB.menus, history:DB.history, state:DB.state }, null, 2);
+  area.focus(); area.select();
+  toast("コピーして メモに はっておこう");
+}
+function showImport(){ document.getElementById("import-box").style.display = "block"; }
+// データ読み込み
+function doImport(){
+  const txt = document.getElementById("import-area").value.trim();
+  if(!txt){ toast("JSONを はりつけてね"); return; }
+  let data;
+  try{ data = JSON.parse(txt); }catch(e){ toast("JSONの かたちが おかしいです"); return; }
+  if(!data.menus || !data.masters){ toast("データが たりません"); return; }
+  if(!confirm("いまの データを ぜんぶ 上書きします。よろしいですか？")) return;
+  DB.masters = data.masters; DB.menus = data.menus;
+  DB.history = data.history||[]; DB.state = data.state||{ lastPlace:"家", equipmentOn:false, equipment:[], totalScore:0, today:null };
+  saveMasters(); saveMenus(); saveHistory(); saveState();
+  closeSettings(); toast("読み込みました"); switchTab("home");
+}
+// 初期メニューを入れ直す（足りない初期メニューを追加）
+function reloadInitialMenus(){
+  if(!confirm("初期メニューを もう一度 入れます（いまの メニューは のこります）。よろしいですか？")) return;
+  INITIAL_MENUS.forEach(im => {
+    if(!DB.menus.some(m=>m.id===im.id)) DB.menus.push(deepCopy(im));
+  });
+  saveMenus(); toast("入れました"); renderSettings();
+}
+// すべて消す（2段階）
+function deleteAllData(){
+  if(!confirm("ほんとうに すべての データを けしますか？")) return;
+  if(!confirm("もとに もどせません。さいご くらいに もう一度 かくにん：けしますか？")) return;
+  ["masters","menus","history","state"].forEach(k=> localStorage.removeItem(key(k)));
+  loadDB(); saveMasters(); saveMenus(); saveHistory(); saveState();
+  closeSettings(); toast("すべて けしました"); switchTab("home");
+}
+
+/* =========================================================================
+   小さいユーティリティ
+   ========================================================================= */
+function getMenu(id){ return DB.menus.find(m=>m.id===id); }
+function getCategory(label){ return DB.masters.categories.find(c=>c.label===label); }
+function iconFor(label){ return EQUIP_ICON[label] || "•"; }
+function toggleInArray(arr, v){ const i=arr.indexOf(v); if(i>=0) arr.splice(i,1); else arr.push(v); }
+// #RRGGBB を rgba(...) に（バッジの薄い背景用）
+function hexA(hex, a){
+  const n=(hex||"#888888").replace("#","");
+  const r=parseInt(n.substring(0,2),16), g=parseInt(n.substring(2,4),16), b=parseInt(n.substring(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+// HTML用エスケープ（テキスト内）
+function escHtml(s){ return String(s==null?"":s).replace(/[&<>]/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c])); }
+// 属性値用エスケープ
+function escAttr(s){ return String(s==null?"":s).replace(/[&<>"]/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c])); }
+// onclick に渡す文字列用（シングルクオート対策）
+function esc(s){ return String(s==null?"":s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
+// オーバーレイを開く共通（未使用の引数は互換のため）
+function openOverlay(){ /* 予備 */ }
+// トースト表示
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),1800);
+}
+
+/* =========================================================================
+   起動
+   ========================================================================= */
+// テーマ色を CSS 変数に流し込む
+function applyTheme(){ const r=document.documentElement.style; for(const k in COLORS) r.setProperty("--"+k, COLORS[k]); }
+// 初期化
+function init(){
+  applyTheme();
+  loadDB();
+  // 初期メニューには isDefault:true を付けておく（削除確認に使う）
+  DB.menus.forEach(m => { if(m.isDefault===undefined) m.isDefault = INITIAL_MENUS.some(im=>im.id===m.id); });
+  renderHome();
+}
+init();
+</script>
+</body>
+</html>
